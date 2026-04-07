@@ -1,4 +1,3 @@
-# 🏥 Healthcare OPD Queue Optimization Environment
 ---
 title: OPD Queue Optimization Environment
 emoji: 🏥
@@ -7,6 +6,8 @@ colorTo: green
 sdk: docker
 app_port: 7860
 ---
+
+# 🏥 Healthcare OPD Queue Optimization Environment
 
 > **OpenEnv Hackathon Submission** · Real-world hospital simulation · 3 tasks · RL-ready
 

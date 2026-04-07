@@ -1,0 +1,90 @@
+name: opd-queue-optimization
+version: "1.0.0"
+description: >
+  Healthcare OPD Queue Optimization System — a real-world hospital simulation
+  where an AI agent manages patient queues, doctor assignments, and triage
+  priorities under dynamic, resource-constrained conditions.
+
+author: OPD Queue Team
+license: MIT
+
+environment:
+  class: OPDQueueEnv
+  module: envs.opd_env
+  observation_type: Observation
+  action_type: Action
+  reward_type: Reward
+
+tasks:
+  - id: easy
+    name: Morning Triage
+    difficulty: 1
+    max_steps: 60
+    description: >
+      Light morning patient flow with 4 doctors. Low-severity patients predominate.
+      Ideal for learning the environment dynamics.
+
+  - id: medium
+    name: Afternoon Rush
+    difficulty: 2
+    max_steps: 80
+    description: >
+      Peak-hour volume with mixed severity and 3 doctors. Occasional surge events
+      from accidents. Tests queue prioritisation under pressure.
+
+  - id: hard
+    name: Emergency Evening
+    difficulty: 3
+    max_steps: 100
+    description: >
+      Crisis scenario with only 2 doctors, high-severity patients, and frequent
+      mass-casualty surge events. Expert-level management required.
+
+innovative_features:
+  - name: Emergency Escalation System
+    description: >
+      Patients waiting beyond the task-specific threshold automatically have their
+      severity increased by 1. This creates urgency and penalises slow response.
+  - name: Doctor Fatigue Simulation
+    description: >
+      Each doctor's treatment speed degrades logarithmically with the number of
+      patients treated. Fatigue factor multiplies base treatment duration.
+  - name: Dynamic Surge Events
+    description: >
+      Random mass-casualty or accident events spawn multiple high-severity patients
+      in a single timestep, simulating real hospital emergency intake surges.
+  - name: Smart Reward Shaping
+    description: >
+      Reward is fully decomposed into six sub-components (severity_bonus,
+      wait_penalty, idle_penalty, critical_miss_penalty, efficiency_bonus,
+      escalation_penalty), providing a rich learning signal at every step.
+
+api:
+  endpoints:
+    reset: POST /reset
+    step: POST /step
+    state: GET /state
+    score: POST /score
+  port: 7860
+
+docker:
+  base_image: python:3.9-slim
+  expose_port: 7860
+  command: uvicorn app:app --host 0.0.0.0 --port 7860
+
+huggingface:
+  space_sdk: docker
+  hardware: cpu-basic
+
+baseline:
+  type: rule_based
+  script: scripts/run_baseline.py
+  scores:
+    easy: ~0.72
+    medium: ~0.58
+    hard: ~0.41
+
+rl_agent:
+  type: q_learning
+  script: scripts/train_rl_agent.py
+  episodes: 300

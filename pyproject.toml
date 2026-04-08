@@ -1,13 +1,17 @@
 [project]
 name = "opd-queue-env"
 version = "0.1.0"
-description = "Healthcare OPD Queue Optimization Environment (OpenEnv Hackathon)"
+description = "Healthcare OPD Queue Optimization Environment"
 authors = [{ name = "Bandana Gupta" }]
 dependencies = [
     "fastapi",
     "uvicorn",
     "pydantic",
+    "openenv-core>=0.2.0"
 ]
+
+[project.scripts]
+server = "app:app"
 
 [tool.openenv]
 env_class = "envs.opd_env.env.OPDQueueEnv"

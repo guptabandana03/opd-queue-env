@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [project.scripts]
-server = "app:app"
+server = "server.app:main"   ✅
 
 [tool.openenv]
 env_class = "envs.opd_env.env.OPDQueueEnv"

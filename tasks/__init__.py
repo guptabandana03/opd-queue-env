@@ -36,8 +36,9 @@ def _grade_easy(env_state: Dict[str, Any]) -> float:
     escalations = sum(p.get("escalation_count", 0) for p in queue)
     bonus = max(0.0, 0.05 - escalations * 0.01)
 
-    return round(min(1.0, base_score + bonus), 4)
-
+    score = base_score + bonus
+    score = max(0.01, min(score, 0.99))
+    return round(score, 4)
 
 def _grade_medium(env_state: Dict[str, Any]) -> float:
     """
@@ -51,7 +52,9 @@ def _grade_medium(env_state: Dict[str, Any]) -> float:
     queue_len = len(env_state.get("queue", []))
     surge_penalty = 0.05 if (surge_active and queue_len > 6) else 0.0
 
-    return round(min(1.0, max(0.0, base_score - surge_penalty)), 4)
+    score = base_score - surge_penalty
+    score = max(0.01, min(score, 0.99))
+    return round(score, 4)
 
 
 def _grade_hard(env_state: Dict[str, Any]) -> float:
@@ -69,8 +72,9 @@ def _grade_hard(env_state: Dict[str, Any]) -> float:
     )
     hard_penalty = critical_long_wait * 0.03
 
-    return round(min(1.0, max(0.0, base_score - hard_penalty)), 4)
-
+    score = base_score - hard_penalty
+    score = max(0.01, min(score, 0.99))
+    return round(score, 4)
 
 # ─── Exported Task Registry ────────────────────────────────────────────────
 
